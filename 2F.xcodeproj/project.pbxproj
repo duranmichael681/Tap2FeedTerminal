@@ -91,7 +91,7 @@
 					};
 				};
 			};
-			buildConfigurationList = E4DC493E2F9928670086F26C /* Build configuration list for PBXProject "Tap2FeedTerminal" */;
+			buildConfigurationList = E4DC493E2F9928670086F26C /* Build configuration list for PBXProject "2F" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -328,7 +328,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		E4DC493E2F9928670086F26C /* Build configuration list for PBXProject "Tap2FeedTerminal" */ = {
+		E4DC493E2F9928670086F26C /* Build configuration list for PBXProject "2F" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				E4DC494C2F9928670086F26C /* Debug */,

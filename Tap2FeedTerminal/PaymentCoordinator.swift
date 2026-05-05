@@ -73,22 +73,27 @@ final class PaymentCoordinator {
                 let fakePI = "pi_demo_\(UUID().uuidString.prefix(16))"
                 finish(req: req, cents: cents, paymentIntentId: String(fakePI))
             } else {
-                let init1 = try await tyi.initSinglePayment(
+                let payment1 = try await tyi.createTap2PayPayment(
+                    campaignId: req.campaignId,
                     amount: cents,
-                    currency: req.currency,
-                    customerid: String(req.donorId),
-                    noOfUnits: req.meals
+                    currency: req.currency
                 )
                 guard activeSessionId == req.sessionId else { return }
 
+                let detail = try await tyi.fetchTap2PayPayment(stripeId: payment1.stripeId)
+                guard activeSessionId == req.sessionId else { return }
+
                 bridge.send(.status(sessionId: req.sessionId, phase: "collecting"))
-                let confirmedId = try await terminal.runPayment(clientSecret: init1.clientSecret) {
+                try await terminal.runCollectOnly(clientSecret: detail.clientSecret) {
                     self.payment.phase = .confirming(amount: cents)
                     self.bridge.send(.status(sessionId: req.sessionId, phase: "processing"))
                 }
                 guard activeSessionId == req.sessionId else { return }
 
-                finish(req: req, cents: cents, paymentIntentId: confirmedId)
+                try await tyi.confirmTap2PayPayment(stripeId: payment1.stripeId)
+                guard activeSessionId == req.sessionId else { return }
+
+                finish(req: req, cents: cents, paymentIntentId: payment1.stripeId)
             }
         } catch {
             guard activeSessionId == req.sessionId else { return }

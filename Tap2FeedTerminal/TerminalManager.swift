@@ -76,6 +76,14 @@ final class TerminalManager: NSObject {
         return try await confirm(paymentIntent: collected)
     }
 
+    func runCollectOnly(
+        clientSecret: String,
+        onProcessing: @MainActor () -> Void
+    ) async throws {
+        _ = try await collect(clientSecret: clientSecret)
+        onProcessing()
+    }
+
     func cancelInFlight() {
         inFlightCancelable?.cancel { _ in }
         inFlightCancelable = nil

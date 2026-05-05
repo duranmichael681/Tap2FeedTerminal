@@ -36,9 +36,9 @@ final class AppState {
 
         if !Config.demoMode {
             do {
-                try await tyi.login()
+                try await tyi.fetchKioskToken()
             } catch {
-                log.error("TYI login failed: \(error.localizedDescription)")
+                log.error("TYI kiosk auth failed: \(error.localizedDescription)")
             }
 
             terminal.initialize()
