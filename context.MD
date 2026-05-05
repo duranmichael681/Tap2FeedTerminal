@@ -9,6 +9,30 @@ This doc is the snapshot of where things stand and what's blocking deployment.
 
 ---
 
+## 0. Current app state — IMPORTANT
+
+**The app is staying in DEMO MODE (`Config.demoMode = true`) for now.**
+
+We are intentionally NOT running real-money taps until the Apple Tap to Pay
+distribution authorization is fully sorted (see §5.1 — current entitlement
+scope is Dev/Ad Hoc only, and we're working to broaden it). Until that's
+resolved:
+
+- `Config.demoMode` MUST remain `true` on `main`
+- `Config.useSimulatedReader` stays `true` for safe iteration
+- Do NOT flip either flag to `false` and commit — even for a quick test
+- Real-card behavior has been verified once on a dev device; that's enough
+  evidence for now. No further live taps until Apple auth is in place.
+
+There is a local working-tree edit on the previous owner's machine that
+flips `demoMode` to `false` — **do not commit that change**. The committed
+state on `main` is the correct one (`demoMode = true`).
+
+When Apple authorization for full Tap to Pay distribution is approved,
+that's the point to flip `demoMode = false`, rebuild, and redistribute.
+
+---
+
 ## 1. Repo layout
 
 ```
@@ -77,7 +101,8 @@ end-to-end was verified on a real iPhone (commit `f314747`).
   - `POST /tap2pay/payments` → SDK retrieve/collect/confirm → `POST /tap2pay/payments/:stripeId/confirm`
   - Simulated reader path works (`Config.useSimulatedReader = true`)
   - Real card tap verified on dev iPhone
-- `Config.demoMode = false` (live mode)
+- `Config.demoMode = true` on `main` — held in demo mode pending Apple
+  Tap to Pay distribution authorization (see §0)
 - Default campaign ID: 66. Stripe Location: UK.
 
 ---
@@ -145,8 +170,11 @@ these (one row per device). For multi-device rollout, ask the backend dev
 to provision additional kiosk records.
 
 ### 5.3 Stripe live mode = real money
-`Config.demoMode = false` means real charges. For internal smoke tests,
-flip back to `true` or use Stripe test mode keys on the backend.
+Once `Config.demoMode = false` is flipped, every successful tap is a real
+charge. We are deliberately staying in demo mode (§0) until Apple auth is
+sorted. When the time comes to flip, coordinate with the backend dev to
+confirm Stripe live keys and run one $1 reconciliation tap before any
+public-facing use.
 
 ### 5.4 Runtime requirements (per device)
 - iPhone XS or newer, iOS 16.7+
